@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YOLO Benchmark</title>
+    <link rel="stylesheet" href="styles.css?v=20260611" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <!-- Encabezado con pestañas -->
+      <nav class="tabs" aria-label="YOLO benchmark sections" role="tablist">
+        <!-- Pestaña de benchmark -->
+        <button
+          class="tab is-active"
+          id="benchmark-tab"
+          type="button"
+          data-tab="benchmark"
+          role="tab"
+          aria-controls="benchmark"
+          aria-selected="true"
+        >
+          Benchmark
+        <!-- Pestaña de resoluciones -->
+        </button>
+        <button
+          class="tab"
+          id="resolution-tab"
+          type="button"
+          data-tab="resolution"
+          role="tab"
+          aria-controls="resolution"
+          aria-selected="false"
+        >
+          Resolution
+        </button>
+        <button
+          class="tab"
+          id="transform-tab"
+          type="button"
+          data-tab="transform"
+          role="tab"
+          aria-controls="transform"
+          aria-selected="false"
+        >
+          Transform
+        </button>
+      </nav>
+
+
+
+      <!-- ESTO ES LA PÁGINA de benchmark -->
+      <section class="tab-panel is-active" id="benchmark" aria-labelledby="benchmark-tab" role="tabpanel">
+        <!-- Header específico para la sección de benchmark -->
+        <header class="page-header">
+          <p class="eyebrow">Model evaluation</p>
+          <h1>YOLO Benchmark</h1>
+        </header>
+
+
+        <form class="benchmark-form" id="benchmarkForm">
+
+          <!-- Sección de selección de modelos -->
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Models</h2>
+            </div>
+            <div class="option-grid option-grid--three">
+              <label class="check-option">
+                <input type="checkbox" name="models" value="YOLO v8" />
+                <span>YOLO v8</span>
+              </label>
+              <label class="check-option">
+                <input type="checkbox" name="models" value="YOLO 11" />
+                <span>YOLO 11</span>
+              </label>
+              <label class="check-option">
+                <input type="checkbox" name="models" value="YOLO 26" />
+                <span>YOLO 26</span>
+              </label>
+            </div>
+          </section>
+
+
+          <!-- Sección de selección de tamaños de modelo -->
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Model Sizes</h2>
+              <p class="section-note">Select the model variants to evaluate.</p>
+            </div>
+            <div class="model-size-row">
+              <label class="check-option">
+                <input type="checkbox" name="modelSizes" value="n" checked />
+                <span>n</span>
+              </label>
+              <label class="check-option">
+                <input type="checkbox" name="modelSizes" value="s" />
+                <span>s</span>
+              </label>
+              <label class="check-option">
+                <input type="checkbox" name="modelSizes" value="m" />
+                <span>m</span>
+              </label>
+              <label class="check-option">
+                <input type="checkbox" name="modelSizes" value="l" />
+                <span>l</span>
+              </label>
+              <label class="check-option">
+                <input type="checkbox" name="modelSizes" value="x" />
+                <span>x</span>
+              </label>
+            </div>
+          </section>
+
+
+          <!-- Sección de selección de extensiones/configuraciones (onnx, tensorRT y toda la pesca) -->
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Extensions / Configurations</h2>
+              <p>These extensions will be compared against .pt as the default configuration.</p>
+            </div>
+            <!-- Sección de botones para las opciones de exportación -->
+            <div class="option-grid option-grid--four">
+              <!-- Botón de ONNX -->
+              <label class="check-option">
+                <input type="checkbox" name="extensions" value=".onnx" />
+                <span>.onnx</span>
+              </label>
+              <!-- Botón de TorchScript -->
+              <label class="check-option">
+                <input type="checkbox" name="extensions" value=".torchscript" />
+                <span>.torchscript</span>
+              </label>
+              <!-- Botón de OpenVINO -->
+              <label class="check-option">
+                <input type="checkbox" name="extensions" value=".xml (OpenVINO)" />
+                <span>.xml <small>(OpenVINO)</small></span>
+              </label>
+              <!-- Botón de TensorRT -->
+              <label class="check-option">
+                <input type="checkbox" name="extensions" value=".engine (TensorRT)" />
+                <span>.engine <small>(TensorRT)</small></span>
+              </label>
+            </div>
+
+            <!-- Subsección de selección de precisión de la exportación (8, 16, 32...) -->
+            <fieldset class="inline-fieldset">
+              <legend>Export precision</legend>
+              <label class="radio-option">
+                <input type="radio" name="precision" value="int8" />
+                <span>int8</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="precision" value="fp16" checked />
+                <span>fp16</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="precision" value="fp32" />
+                <span>fp32</span>
+              </label>
+            </fieldset>
+          </section>
+
+          <!-- Sección de modelos personalizados (para que añada el usuario sus modelos) -->
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Custom Models</h2>
+              <p class="section-note">Add your own valid model files: .pt, .onnx, .torchscript, .xml or .engine.</p>
+            </div>
+            <div class="custom-models" id="customModels">
+              <!-- Lista de modelos personalizados añadidos por el usuario -->
+              <ul class="model-list" id="customModelList" aria-label="Selected custom models"></ul>
+              <!-- Botón para añadir modelos personalizados -->
+              <button class="button button--add" id="addModelButton" type="button">Add model</button>
+              <input
+                class="visually-hidden"
+                id="customModelInput"
+                type="file"
+                accept=".pt,.onnx,.torchscript,.xml,.engine"
+                multiple
+              />
+            </div>
+            <p class="field-hint" id="modelHint" aria-live="polite"></p>
+          </section>
+
+          <!-- Sección de dataset personalizado (para que el usuario suba sus .yaml) -->
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Custom Dataset</h2>
+              <p class="section-note">Add a dataset configuration file in .yaml or .yml format.</p>
+            </div>
+            <div class="custom-models" id="customDataset">
+              <!-- Lista de datasets personalizados añadidos por el usuario -->
+              <ul class="model-list" id="customDatasetList" aria-label="Selected custom dataset"></ul>
+              <!-- Botón para añadir un dataset personalizado (.yaml) -->
+              <button class="button button--add" id="addDatasetButton" type="button">Add dataset</button>
+              <input class="visually-hidden" id="customDatasetInput" type="file" accept=".yaml,.yml" />
+            </div>
+            <p class="field-hint" id="datasetHint" aria-live="polite"></p>
+          </section>
+
+          <!-- Sección de parámetros generales del benchmark -->
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Parameters</h2>
+            </div>
+
+            <div class="parameter-grid">
+              <!-- Primera columna de parámetros generales -->
+              <div class="field-column">
+                <!-- Campo para la resolución de las imágenes -->
+                <label class="field">
+                  <span>Image resolution</span>
+                  <input type="number" name="imgsz" placeholder="imgsz" min="1" value="640" />
+                </label>
+                <!-- Campo para la carpeta base donde el script organiza su trabajo-->
+                <label class="field">
+                  <span>Project directory</span>
+                  <input type="text" name="projectDir" placeholder="project-dir" />
+                </label>
+                <!-- Campo para el directorio donde se guardan los modelos exportados -->
+                <label class="field">
+                  <span>Export output dir</span>
+                  <input type="text" name="exportOutputDir" placeholder="export-output-dir" />
+                </label>
+                <!-- Campo para el número de iteraciones de calentamientoa ejecutar -->
+                <label class="field field--short">
+                  <span>Number warmups</span>
+                  <input type="number" name="warmup" placeholder="warmup" min="0" value="10" />
+                </label>
+                <!-- Checkbox para ver si se copian las imágenes de COCO (si se marca hace que el subset copie imágenes en vez de crear enlaces simbólicos.)-->
+                <label class="check-option check-option--compact">
+                  <input type="checkbox" name="copyImages" />
+                  <span>Copy Images</span>
+                </label>
+                <!-- Fieldset (radio) para seleccionar el dispositivo de ejecución (CPU o GPU) -->
+                <fieldset class="inline-fieldset inline-fieldset--device">
+                  <legend>Device</legend>
+                  <label class="radio-option">
+                    <input type="radio" name="device" value="CPU" checked />
+                    <span>CPU</span>
+                  </label>
+                  <label class="radio-option">
+                    <input type="radio" name="device" value="GPU" />
+                    <span>GPU</span>
+                  </label>
+                </fieldset>
+              </div>
+
+              <!-- Segunda columna de parámetros generales -->
+              <div class="field-column">
+                <!-- Campo para el tamaño de batch para validación e inferencia -->
+                <label class="field field--short">
+                  <span>Batch size</span>
+                  <input type="number" name="batch" placeholder="batch" min="1" value="1" />
+                </label>
+                <!-- Campo para la carpeta de resultados -->
+                <label class="field">
+                  <span>Run Name</span>
+                  <input type="text" name="runName" placeholder="run-name" />
+                </label>
+                <!-- Campo para especificar el tamaño del subset de COCO que se usará -->
+                <label class="field field--short">
+                  <span>COCO subset size</span>
+                  <input type="number" name="subsetSize" placeholder="subset-size" min="1" />
+                </label>
+                <!-- Checkbox que, si está marcada y falta COCO lo descarga automáticamente -->
+                <label class="check-option check-option--compact">
+                  <input type="checkbox" name="downloadCoco" />
+                  <span>Download COCO</span>
+                </label>
+                <!-- Checkbox para ver si se recrea el subset aunque ya exista -->
+                <label class="check-option check-option--compact">
+                  <input type="checkbox" name="overwriteSubset" />
+                  <span>Overwrite subset</span>
+                </label>
+              </div>
+            </div>
+          </section>
+          <!-- Sección de parámetros específicos para guardar las imágenes de predicciones y visualización -->
+          <section class="form-section">
+            <div class="section-heading">
+              <!-- Título de la sección y nota -->
+              <h2>Prediction samples</h2>
+              <p class="section-note">
+                Optionally save annotated validation images after the benchmark for visual inspection.
+              </p>
+            </div>
+            <!-- Campos para los parámetros específicos de las predicciones -->
+            <div class="parameter-grid parameter-grid--compact">
+              <div class="field-column">
+                <label class="check-option check-option--compact">
+                  <input type="checkbox" name="savePredictions" /> <!-- Checkbox para activar o desactivar el guardado de imágenes de predicciones -->
+                  <span>Save prediction images</span>
+                </label>
+              </div>
+              <div class="field-column">
+                <label class="field field--short">
+                  <span>Save one every N images</span>
+                  <!-- Campo para especificar cada cuántas imágenes se guardan las predicciones (si el checkbox anterior está marcado) -->
+                  <input type="number" name="predictionSaveEvery" placeholder="prediction-save-every" min="1" value="1000" />
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- Sección de metadata para que el usuario añada información adicional que se guardará pero no afecta a la ejecución -->
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Metadata</h2>
+              <p class="section-note">
+                These fields are saved as metadata only and do not change how the benchmark is executed.
+              </p>
+            </div>
+            <div class="parameter-grid parameter-grid--compact">
+              <!-- Campo para que el usuario añada el modo de Jetson (p.e. Nano...) -->
+              <div class="field-column">
+                <label class="field">
+                  <span>Jetson Mode</span>
+                  <input type="text" name="jetsonMode" placeholder="jetson-mode" />
+                </label>
+              </div>
+              <!-- Campo para que el usuario añada si tiene el Jetson-clocks activado o no -->
+              <div class="field-column">
+                <label class="field">
+                  <span>Jetson Clocks</span>
+                  <select name="jetsonClocks">
+                    <option value="no_indicado">no_indicado</option>
+                    <option value="enabled">enabled</option>
+                    <option value="disabled">disabled</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <footer class="form-actions">
+            <!-- Botón para resetear el formulario a la configuración por defecto -->
+            <button class="button button--secondary" type="reset">Reset</button>
+            <!-- Botón para aceptar la configuración y ejecutar -->
+            <button class="button button--primary" type="submit">Accept</button>
+          </footer>
+        </form>
+
+
+
+        <!-- Resumen de la configuración (se muestra al aceptar el formulario) -->
+        <aside class="summary" id="summary" hidden>
+          <div>
+            <span class="summary-label">Configuration ready</span>
+            <pre id="summaryOutput"></pre>
+          </div>
+        </aside>
+      </section>
+
+
+
+      <!-- ESTO ES LA PÁGINA de resoluciones -->
+      <section class="tab-panel" id="resolution" aria-labelledby="resolution-tab" role="tabpanel">
+        <!-- Header específico para la sección de resoluciones -->
+        <header class="page-header page-header--compact">
+          <p class="eyebrow">Input sizes</p>
+          <h1>Resolution Benchmark</h1>
+        </header>
+
+        <form class="benchmark-form" id="resolutionForm">
+          <!-- Sección para subir un archivo .txt con una lista de resoluciones -->
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Resolution File</h2>
+              <p class="section-note">Upload a .txt file with one resolution per line.</p>
+            </div>
+            <div class="file-upload-row">
+              <!-- Botón para subir el archivo de resoluciones -->
+              <button class="button button--add" id="addResolutionFileButton" type="button">Add .txt</button>
+              <!-- Lista de archivos de resoluciones seleccionados -->
+              <ul class="model-list" id="resolutionFileList" aria-label="Selected resolution files"></ul>
+              <input class="visually-hidden" id="resolutionFileInput" type="file" accept=".txt,text/plain" multiple />
+            </div>
+            <p class="field-hint" id="resolutionFileHint" aria-live="polite"></p>
+          </section>
+
+          <!-- Sección para añadir resoluciones manualmente (sin necesidad de subir un archivo) -->
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Manual Resolutions</h2>
+              <p class="section-note">Add resolutions manually, for example 640, 640x640 or 1280 x 720.</p>
+            </div>
+            <div class="custom-models resolution-entry" id="manualResolutions">
+              <!-- Lista de resoluciones añadidas manualmente por el usuario -->
+              <ul class="model-list" id="resolutionList" aria-label="Selected manual resolutions"></ul>
+              <!-- Botón para añadir una resolución manualmente -->
+              <button class="button button--add" id="addResolutionButton" type="button">Add resolution</button>
+              <!-- Campo para introducir la resolución manualmente -->
+              <label class="resolution-input-wrap" id="resolutionInputWrap" hidden>
+                <span class="visually-hidden">Resolution</span>
+                <!-- El campo a cubrir por el user -->
+                <input id="resolutionInput" type="text" placeholder="640x640" />
+                <!-- Botones para guardar o cancelar la resolución manual -->
+                <button class="button button--primary button--small" id="saveResolutionButton" type="button">Add</button>
+                <button class="button button--secondary button--small" id="cancelResolutionButton" type="button">Cancel</button>
+              </label>
+            </div>
+            <!-- TODO -->
+            <p class="field-hint" id="resolutionHint" aria-live="polite"></p>
+          </section>
+
+          <!-- Sección de selección de modelos a evaluar con las resoluciones -->
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Models</h2>
+            </div>
+            <div class="option-grid option-grid--three">
+              <label class="check-option">
+                <input type="checkbox" name="resolutionModels" value="YOLO v8" />
+                <span>YOLO v8</span>
+              </label>
+              <label class="check-option">
+                <input type="checkbox" name="resolutionModels" value="YOLO 11" />
+                <span>YOLO 11</span>
+              </label>
+              <label class="check-option">
+                <input type="checkbox" name="resolutionModels" value="YOLO 26" />
+                <span>YOLO 26</span>
+              </label>
+            </div>
+          </section>
+
+          <!-- Sección de selección de tamaños de modelo a evaluar -->
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Model Sizes</h2>
+              <p class="section-note">Select the model variants to evaluate.</p>
+            </div>
+            <div class="model-size-row">
+              <label class="check-option">
+                <input type="checkbox" name="resolutionModelSizes" value="n" checked />
+                <span>n</span>
+              </label>
+              <label class="check-option">
+                <input type="checkbox" name="resolutionModelSizes" value="s" />
+                <span>s</span>
+              </label>
+              <label class="check-option">
+                <input type="checkbox" name="resolutionModelSizes" value="m" />
+                <span>m</span>
+              </label>
+              <label class="check-option">
+                <input type="checkbox" name="resolutionModelSizes" value="l" />
+                <span>l</span>
+              </label>
+              <label class="check-option">
+                <input type="checkbox" name="resolutionModelSizes" value="x" />
+                <span>x</span>
+              </label>
+            </div>
+          </section>
+
+
+          <!-- Sección de selección de extensiones/configuraciones a evaluar (onnx, tensorRT y toda la pesca) -->
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Custom Models</h2>
+              <p class="section-note">Add your own PyTorch model files: .pt or .pth.</p>
+            </div>
+            <div class="custom-models" id="resolutionCustomModels">
+              <!-- Lista de modelos personalizados añadidos por el usuario para la sección de resoluciones -->
+              <ul class="model-list" id="resolutionCustomModelList" aria-label="Selected resolution custom models"></ul>
+              <!-- Botón para añadir modelos personalizados a la sección de resoluciones -->
+              <button class="button button--add" id="resolutionAddModelButton" type="button">Add model</button>
+              <!-- Campo para subir los modelos personalizados a la sección de resoluciones -->
+              <input
+                class="visually-hidden"
+                id="resolutionCustomModelInput"
+                type="file"
+                accept=".pt,.pth"
+                multiple
+              />
+            </div>
+            <p class="field-hint" id="resolutionModelHint" aria-live="polite"></p>
+          </section>
+
+          <!-- Sección de dataset personalizado (para que el usuario suba sus .yaml) -->
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Custom Dataset</h2>
+              <p class="section-note">Add a dataset configuration file in .yaml or .yml format.</p>
+            </div>
+            <div class="custom-models" id="resolutionCustomDataset">
+              <!-- Lista de datasets personalizados añadidos por el usuario para la sección de resoluciones -->
+              <ul class="model-list" id="resolutionCustomDatasetList" aria-label="Selected resolution custom dataset"></ul>
+              <!-- Bptón para añadir un dataseet personalizado a la sección de resoluciones -->
+              <button class="button button--add" id="resolutionAddDatasetButton" type="button">Add dataset</button>
+              <!-- Campo para subir el dataset personalizado a la sección de resoluciones -->
+              <input
+                class="visually-hidden"
+                id="resolutionCustomDatasetInput"
+                type="file"
+                accept=".yaml,.yml"
+              />
+            </div>
+            <p class="field-hint" id="resolutionDatasetHint" aria-live="polite"></p>
+          </section>
+
+          <!-- Sección de parámetros específicos -->
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Parameters</h2>
+            </div>
+
+            <div class="parameter-grid parameter-grid--compact">
+              <div class="field-column">
+                <!-- Campo para la carpeta base donde el script organiza su trabajo -->
+                <label class="field">
+                  <span>Project directory</span>
+                  <input type="text" name="resolutionProjectDir" placeholder="project-dir" />
+                </label>
+                <!-- Campo para el nombre de la ejecución -->
+                <label class="field">
+                  <span>Run Name</span>
+                  <input type="text" name="resolutionRunName" placeholder="run-name" />
+                </label>
+                <!-- Campo para especificar el tamaño del subset de COCO que se usará -->
+                <label class="field field--short">
+                  <span>COCO subset size</span>
+                  <input type="number" name="resolutionSubsetSize" placeholder="subset-size" min="1" />
+                </label>
+                <!-- Radio para el tipo de device -->
+                <fieldset class="inline-fieldset inline-fieldset--device">
+                  <legend>Device</legend>
+                  <label class="radio-option">
+                    <input type="radio" name="resolutionDevice" value="CPU" checked />
+                    <span>CPU</span>
+                  </label>
+                  <label class="radio-option">
+                    <input type="radio" name="resolutionDevice" value="GPU" />
+                    <span>GPU</span>
+                  </label>
+                </fieldset>
+              </div>
+
+              <div class="field-column">
+                <!-- Checkbox que, si está marcada y falta COCO lo descarga automáticamente -->
+                <label class="check-option check-option--compact">
+                  <input type="checkbox" name="resolutionDownloadCoco" />
+                  <span>Download COCO</span>
+                </label>
+                <!-- Checkbox para ver si se recrea el subset aunque ya exista -->
+                <label class="check-option check-option--compact">
+                  <input type="checkbox" name="resolutionCopyImages" />
+                  <span>Copy Images</span>
+                </label>
+                <!-- Checkbox para ver si se recrea el subset aunque ya exista -->
+                <label class="check-option check-option--compact">
+                  <input type="checkbox" name="resolutionOverwriteSubset" />
+                  <span>Overwrite subset</span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Prediction samples</h2>
+              <p class="section-note">
+                Optionally save annotated validation images after the resolution benchmark for visual inspection.
+              </p>
+            </div>
+            <div class="parameter-grid parameter-grid--compact">
+              <div class="field-column">
+                <label class="check-option check-option--compact">
+                  <input type="checkbox" name="resolutionSavePredictions" />
+                  <span>Save prediction images</span>
+                </label>
+              </div>
+              <div class="field-column">
+                <label class="field field--short">
+                  <span>Save one every N images</span>
+                  <input
+                    type="number"
+                    name="resolutionPredictionSaveEvery"
+                    placeholder="prediction-save-every"
+                    min="1"
+                    value="1000"
+                  />
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- Sección de metadata para que el usuario añada información adicional que se guardará pero no afecta a la ejecución -->
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Metadata</h2>
+              <p class="section-note">
+                These fields are saved as metadata only and do not change how the benchmark is executed.
+              </p>
+            </div>
+            <!-- Campos para añadir metadata específica de la sección de resoluciones -->
+            <div class="parameter-grid parameter-grid--compact">
+              <div class="field-column">
+                <!-- Campo para que el usuario añada el modo de Jetson (p.e. Nano...) -->
+                <label class="field">
+                  <span>Jetson Mode</span>
+                  <input type="text" name="resolutionJetsonMode" placeholder="jetson-mode" />
+                </label>
+              </div>
+              <div class="field-column">
+                <!-- Campo para que el usuario añada si tiene el Jetson-clocks activado o no -->
+                <label class="field">
+                  <span>Jetson Clocks</span>
+                  <select name="resolutionJetsonClocks">
+                    <option value="no_indicado">no_indicado</option>
+                    <option value="enabled">enabled</option>
+                    <option value="disabled">disabled</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <footer class="form-actions">
+            <!-- Botón para resetear el formulario a la configuración por defecto -->
+            <button class="button button--secondary" type="reset">Reset</button>
+            <!-- Botón para aceptar la configuración y ejecutar -->
+            <button class="button button--primary" type="submit">Accept</button>
+          </footer>
+        </form>
+
+
+        <!-- Resumen de la configuración (se muestra al aceptar el formulario) -->
+        <aside class="summary" id="resolutionSummary" hidden>
+          <div>
+            <span class="summary-label">Configuration ready</span>
+            <pre id="resolutionSummaryOutput"></pre>
+          </div>
+        </aside>
+      </section>
+
+      <!-- ESTO ES LA PÁGINA de transform -->
+      <section class="tab-panel" id="transform" aria-labelledby="transform-tab" role="tabpanel">
+        <!-- Títulos-->
+        <header class="page-header page-header--compact">
+          <p class="eyebrow">Preprocessing</p>
+          <h1>Transform Benchmark</h1>
+        </header>
+
+        <form class="benchmark-form" id="transformForm">
+          <!-- Sección de selección de modelo base para la exportación -->
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Models</h2>
+              <p class="section-note">Select a single base model or use one custom model.</p>
+            </div>
+            <!-- Botones para seleccionar el modelo base a exportar (solo se puede seleccionar uno) -->
+            <div class="option-grid option-grid--three">
+              <label class="check-option">
+                <input type="radio" name="transformModel" value="YOLO v8" />
+                <span>YOLO v8</span>
+              </label>
+              <label class="check-option">
+                <input type="radio" name="transformModel" value="YOLO 11" />
+                <span>YOLO 11</span>
+              </label>
+              <label class="check-option">
+                <input type="radio" name="transformModel" value="YOLO 26" />
+                <span>YOLO 26</span>
+              </label>
+            </div>
+          </section>
+
+          <!-- Sección de selección de tamaños de modelo a exportar (solo se puede seleccionar uno) -->
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Model Sizes</h2>
+              <p class="section-note">Select a single size for predefined models.</p>
+            </div>
+            <div class="model-size-row">
+              <label class="check-option">
+                <input type="radio" name="transformModelSize" value="n" />
+                <span>n</span>
+              </label>
+              <label class="check-option">
+                <input type="radio" name="transformModelSize" value="s" />
+                <span>s</span>
+              </label>
+              <label class="check-option">
+                <input type="radio" name="transformModelSize" value="m" />
+                <span>m</span>
+              </label>
+              <label class="check-option">
+                <input type="radio" name="transformModelSize" value="l" />
+                <span>l</span>
+              </label>
+              <label class="check-option">
+                <input type="radio" name="transformModelSize" value="x" />
+                <span>x</span>
+              </label>
+            </div>
+          </section>
+
+          <!-- Sección de selección de extensiones/configuraciones a exportar (solo 1) -->
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Extensions / Configurations</h2>
+              <p class="section-note">Choose at most one export for predefined models. Leave empty for .pt.</p>
+            </div>
+            <div class="option-grid option-grid--four">
+              <label class="check-option">
+                <input type="radio" name="transformExtension" value=".onnx" />
+                <span>.onnx</span>
+              </label>
+              <label class="check-option">
+                <input type="radio" name="transformExtension" value=".torchscript" />
+                <span>.torchscript</span>
+              </label>
+              <label class="check-option">
+                <input type="radio" name="transformExtension" value=".xml (OpenVINO)" />
+                <span>.xml <small>(OpenVINO)</small></span>
+              </label>
+              <label class="check-option">
+                <input type="radio" name="transformExtension" value=".engine (TensorRT)" />
+                <span>.engine <small>(TensorRT)</small></span>
+              </label>
+            </div>
+            <!-- Subsección de selección de precisión de la exportación (solo 1) -->
+            <fieldset class="inline-fieldset">
+              <legend>Export precision</legend>
+              <label class="radio-option">
+                <input type="radio" name="transformPrecision" value="int8" />
+                <span>int8</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="transformPrecision" value="fp16" checked />
+                <span>fp16</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="transformPrecision" value="fp32" />
+                <span>fp32</span>
+              </label>
+            </fieldset>
+          </section>
+          <!-- Sección de modelos personalizados (para que añada el usuario su modelo, solo 1) -->
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Custom Models</h2>
+              <p class="section-note">Add one custom model file: .pt, .onnx, .torchscript, .xml or .engine.</p>
+            </div>
+            <div class="custom-models" id="transformCustomModels">
+              <ul class="model-list" id="transformCustomModelList" aria-label="Selected transform custom model"></ul>
+              <button class="button button--add" id="transformAddModelButton" type="button">Add model</button>
+              <input
+                class="visually-hidden"
+                id="transformCustomModelInput"
+                type="file"
+                accept=".pt,.onnx,.torchscript,.xml,.engine"
+              />
+            </div>
+            <p class="field-hint" id="transformModelHint" aria-live="polite"></p>
+          </section>
+
+          <!-- Sección de dataset personalizado (para que el usuario suba su .yaml) -->
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Custom Dataset</h2>
+              <p class="section-note">Add a dataset configuration file in .yaml or .yml format.</p>
+            </div>
+            <div class="custom-models" id="transformCustomDataset">
+              <ul class="model-list" id="transformCustomDatasetList" aria-label="Selected transform custom dataset"></ul>
+              <button class="button button--add" id="transformAddDatasetButton" type="button">Add dataset</button>
+              <input class="visually-hidden" id="transformCustomDatasetInput" type="file" accept=".yaml,.yml" />
+            </div>
+            <p class="field-hint" id="transformDatasetHint" aria-live="polite"></p>
+          </section>
+
+          <!-- Sección de parámetros específicos para el benchmark de transformaciones (rotaciones, cambios de color y demás) -->
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Parameters</h2>
+            </div>
+            <div class="parameter-grid">
+              <div class="field-column">
+                <!-- Campo para la resolución de las imágenes -->
+                <label class="field">
+                  <span>Image resolution</span>
+                  <input type="number" name="transformImgsz" placeholder="imgsz" min="1" value="640" />
+                </label>
+                <!-- Campo para la carpeta base donde el script organiza su trabajo -->
+                <label class="field">
+                  <span>Project directory</span>
+                  <input type="text" name="transformProjectDir" placeholder="project-dir" />
+                </label>
+                <!-- Campo para el directorio donde se guardan los modelos exportados -->
+                <label class="field">
+                  <span>Export output dir</span>
+                  <input type="text" name="transformExportOutputDir" placeholder="export-output-dir" />
+                </label>
+                <!-- Campo para el número de iteraciones de calentamientos ejecutar -->
+                <label class="field field--short">
+                  <span>Number warmups</span>
+                  <input type="number" name="transformWarmup" placeholder="warmup" min="0" value="10" />
+                </label>
+                <!-- Checkbox para ver si se copian las imágenes de COCO (si se marca hace que el subset copie imágenes en vez de crear enlaces simbólicos.)-->
+                <label class="check-option check-option--compact">
+                  <input type="checkbox" name="transformCopyImages" />
+                  <span>Copy Images</span>
+                </label>
+                <!-- Fieldset (radio) para seleccionar el dispositivo de ejecución (CPU o GPU) -->
+                <fieldset class="inline-fieldset inline-fieldset--device">
+                  <legend>Device</legend>
+                  <label class="radio-option">
+                    <input type="radio" name="transformDevice" value="CPU" checked />
+                    <span>CPU</span>
+                  </label>
+                  <label class="radio-option">
+                    <input type="radio" name="transformDevice" value="GPU" />
+                    <span>GPU</span>
+                  </label>
+                </fieldset>
+              </div>
+              <div class="field-column">
+                <!-- Campo para el tamaño de batch para validación e inferencia -->
+                <label class="field field--short">
+                  <span>Batch size</span>
+                  <input type="number" name="transformBatch" placeholder="batch" min="1" value="1" />
+                </label>
+                <!-- Campo para la carpeta de resultados -->
+                <label class="field">
+                  <span>Run Name</span>
+                  <input type="text" name="transformRunName" placeholder="run-name" />
+                </label>
+                <!-- Campo para especificar el tamaño del subset de COCO que se usará -->
+                <label class="field field--short">
+                  <span>COCO subset size</span>
+                  <input type="number" name="transformSubsetSize" placeholder="subset-size" min="1" />
+                </label>
+                <!-- Checkbox que, si está marcada y falta COCO lo descarga automáticamente -->
+                <label class="check-option check-option--compact">
+                  <input type="checkbox" name="transformDownloadCoco" />
+                  <span>Download COCO</span>
+                </label>
+                <!-- Checkbox para ver si se recrea el subset aunque ya exista -->
+                <label class="check-option check-option--compact">
+                  <input type="checkbox" name="transformOverwriteSubset" />
+                  <span>Overwrite subset</span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- Sección de transformaciones a aplicar (rotaciones, cambios de color y demás) -->
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Transformations</h2>
+              <p class="section-note">Original is always included as the comparison baseline.</p>
+            </div>
+            <!-- Campos para seleccionar las transformaciones a aplicar a las imágenes -->
+            <div class="parameter-grid parameter-grid--compact">
+              <!-- Checkbox para activar o desactivar la rotación de las imágenes y campo para seleccionar los grados de rotación -->
+              <div class="field-column">
+                <label class="check-option check-option--compact">
+                  <input type="checkbox" name="transformEnableRotate" />
+                  <span>Rotate</span>
+                </label>
+                <!-- Campo para seleccionar los grados de rotación a aplicar a las imágenes -->
+                <label class="field field--short">
+                  <span>Degrees</span>
+                  <input type="number" name="transformRotateDegrees" placeholder="degrees" value="15" />
+                </label>
+              </div>
+              <!-- Campo para seleccionar el tipo de transformación de color a aplicar a las imágenes -->
+              <div class="field-column">
+                <label class="field">
+                  <span>Color transform</span>
+                  <select name="transformColorTransform">
+                    <option value="none">None</option>
+                    <option value="grayscale">Grayscale</option>
+                    <option value="warm">Warm recolor</option>
+                    <option value="cool">Cool recolor</option>
+                    <option value="green_tint">Green tint</option>
+                    <option value="red_tint">Red tint</option>
+                    <option value="blue_tint">Blue tint</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- Sección de parámetros específicos para guardar las imágenes de predicciones y visualización -->
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Prediction Samples</h2>
+              <p class="section-note">Optionally save annotated images for both original and transformed conditions.</p>
+            </div>
+            <!-- Campos para los parámetros específicos de las predicciones -->
+            <div class="parameter-grid parameter-grid--compact">
+              <!-- Checkbox para activar o desactivar el guardado de imágenes de predicciones -->
+              <div class="field-column">
+                <label class="check-option check-option--compact">
+                  <input type="checkbox" name="transformSavePredictions" />
+                  <span>Save prediction images</span>
+                </label>
+              </div>
+              <!-- Campo para especificar cada cuántas imágenes se guardan las predicciones -->
+              <div class="field-column">
+                <label class="field field--short">
+                  <span>Save one every N images</span>
+                  <input type="number" name="transformPredictionSaveEvery" placeholder="prediction-save-every" min="1" value="1000" />
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- Sección de metadata para que el usuario añada información adicional que se guardará pero no afecta a la ejecución -->
+          <section class="form-section">
+            <div class="section-heading">
+              <h2>Metadata</h2>
+              <p class="section-note">
+                These fields are saved as metadata only and do not change how the benchmark is executed.
+              </p>
+            </div>
+            <div class="parameter-grid parameter-grid--compact">
+              <!-- Campo para que el usuario añada el modo de Jetson (p.e. Nano...) -->
+              <div class="field-column">
+                <label class="field">
+                  <span>Jetson Mode</span>
+                  <input type="text" name="transformJetsonMode" placeholder="jetson-mode" />
+                </label>
+              </div>
+              <!-- Campo para que el usuario añada si tiene el Jetson-clocks activado o no -->
+              <div class="field-column">
+                <label class="field">
+                  <span>Jetson Clocks</span>
+                  <select name="transformJetsonClocks">
+                    <option value="no_indicado">no_indicado</option>
+                    <option value="enabled">enabled</option>
+                    <option value="disabled">disabled</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- Botones de reset y submit -->
+          <footer class="form-actions">
+            <button class="button button--secondary" type="reset">Reset</button>
+            <button class="button button--primary" type="submit">Accept</button>
+          </footer>
+        </form>
+
+        <!-- Resumen de la configuración (se muestra al aceptar el formulario) -->
+        <aside class="summary" id="transformSummary" hidden>
+          <div>
+            <span class="summary-label">Configuration ready</span>
+            <pre id="transformSummaryOutput"></pre>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <!-- Pop-up de finalización que se muestra al terminar el benchmark, indicando dónde se han guardado los resultados -->
+    <div class="modal" id="completionModal" role="dialog" aria-modal="true" aria-labelledby="completionTitle" hidden>
+      <div class="modal-panel">
+        <h2 id="completionTitle">Success</h2>
+        <p>Results saved in <span id="completionPath"></span></p>
+        <button class="button button--primary" id="closeCompletionModal" type="button">OK</button>
+      </div>
+    </div>
+
+    <!-- Pop-up de ejecución que se muestra mientras se está ejecutando -->
+    <div class="modal" id="executionModal" role="dialog" aria-modal="true" aria-labelledby="executionTitle" hidden>
+      <div class="modal-panel modal-panel--execution">
+        <!-- Spinner de carga para indicar que el benchmark se está ejecutando -->
+        <div class="loading-spinner" aria-hidden="true"></div>
+        <h2 id="executionTitle">Loading</h2>
+        <p id="executionStatus">This process can take a few seconds.</p>
+        <p class="modal-meta" id="executionJobMeta"></p>
+        <div class="modal-actions">
+          <button class="button button--secondary" id="cancelExecutionButton" type="button">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Incluir el script de JavaScript para manejar la lógica de la aplicación -->
+    <script src="script.js?v=20260611"></script>
+  </body>
+</html>
